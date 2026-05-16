@@ -1,79 +1,104 @@
-# MotorsCertification — Microsoft SQL Server Project
+# MotorsCertification — Microsoft SQL Server Certification Project
 
-A complete Microsoft SQL Server (T-SQL) database project built as part of the **Edureka SQL Server Certification**. The project models a fictional motor vehicle collectibles company called **HerculesMotoCorp** and demonstrates a wide range of database engineering skills — from schema design and data manipulation to stored procedures, triggers, views, user-defined functions, and access control.
+**Edureka Data Science & Machine Learning Program — Microsoft SQL Server Certification Project II**
+
+A complete end-to-end Microsoft SQL Server project covering database design, data engineering, programmatic objects, security, backup, and cloud migration. The database was developed locally using **VS Code with the mssql extension** and subsequently migrated to **Azure SQL Database**.
+
+---
+
+## Scenario
+
+**HerculesMotoCorp** is one of the most prominent retailers and garage handlers in the United States. They deal with all kinds of automobiles as well as custom-made vehicles ranging from bikes to cars. This makes their database extremely important — not only for record keeping, but to demonstrate to government authorities that their operations are well within the bounds of federal law.
+
+**Problem Statement:** HerculesMotoCorp engaged an external company to build a comprehensive database that eases the work of their employees and provides shareholders with clear, accessible data. As the Database Administrator, the task was to design and implement that database end-to-end.
 
 ---
 
 ## Database Schema
 
-The `MotorsCertification` database contains **8 tables** structured around a classic relational model:
+The `MotorsCertification` database contains **8 tables** structured around a fully normalised relational model:
 
 | Table | Description |
 |---|---|
-| `offices` | Branch office locations worldwide |
-| `employees` | Staff records with self-referencing hierarchy (reportsTo) |
-| `customers` | Customer accounts linked to a sales rep |
-| `orders` | Customer orders with status tracking |
-| `orderdetails` | Line items per order (composite PK) |
-| `productlines` | Product category definitions |
-| `products` | Scale model inventory with pricing |
-| `payments` | Customer payment records |
+| `offices` | Branch office locations across 7 countries |
+| `employees` | 23 staff records with a self-referencing reporting hierarchy |
+| `customers` | Customer accounts linked to a sales representative |
+| `orders` | Customer orders with date tracking and status |
+| `orderdetails` | Line items per order (composite primary key) |
+| `productlines` | Product category definitions (7 lines) |
+| `products` | Scale model inventory with vendor and pricing data |
+| `payments` | Customer payment records with cheque references |
 
-**ERD relationships:** `offices` → `employees` → `customers` → `orders` → `orderdetails` ← `products` ← `productlines`; `customers` ← `payments`
+**Relationship chain:** `offices` → `employees` → `customers` → `orders` → `orderdetails` ← `products` ← `productlines`; `customers` ← `payments`
+
+All tables include appropriate **primary keys**, **foreign key constraints**, and **non-clustered indexes** on foreign key columns to support join performance.
 
 ---
 
-## Tasks Covered
+## Tasks Completed
 
-| Task | Topic | Key Concepts |
+| # | Task | Key SQL / Concepts |
 |---|---|---|
-| 1 | Database & Table Creation | `CREATE DATABASE`, `CREATE TABLE`, Primary Keys, Foreign Keys, Indexes |
-| 2 | Data Population | `INSERT INTO` across all 8 tables (full classic-models dataset) |
-| 3 | ER Diagram | Entity-Relationship diagram generated via SSMS |
-| 4 | Schema Modification | `ALTER TABLE … DROP COLUMN` |
-| 5 | Data Verification | `SELECT *` across all tables |
-| 6 | Aggregate Functions | `MAX()`, `MIN()` on payment amounts |
-| 7 | Distinct Count | `COUNT(DISTINCT …)` on customer names |
-| 8 | Views | `CREATE VIEW`, `SELECT`, `DROP VIEW` |
-| 9 | Stored Procedure | `CREATE PROCEDURE` — filter products by product line |
-| 10 | User-Defined Function | `CREATE FUNCTION` — return customers below a credit limit |
-| 11 | DML Trigger (Audit Log) | `AFTER INSERT` trigger on `employees` → writes to `employee_audit` |
-| 12 | DML Trigger (Alert) | `AFTER INSERT` trigger on `payments` → alerts on high-value transactions |
-| 13 | Security & Access Control | SQL Logins, Database Users, Roles, `GRANT` permissions |
-| 14 | Backup Job Scheduling | SQL Server Agent job to automate full database backup |
-| 15 | Activity Monitor | SSMS Activity Monitor — session analysis, wait types, expensive queries |
-| 16 | Azure Migration | Migration strategy: Azure SQL Database (DMA + DMS) or SQL Server on Azure VM |
+| 1 | Database & schema design — ER model with all 8 tables | `CREATE DATABASE`, `CREATE TABLE`, PKs, FKs, indexes |
+| 2 | Populate all tables with the full classic-models dataset | `INSERT INTO` across all 8 tables |
+| 3 | Inline comments before every task + ER diagram screenshot | Code documentation |
+| 4 | Drop the two NULL-only columns from `productlines` | `ALTER TABLE … DROP COLUMN` |
+| 5 | Verify all insertions with `SELECT` statements | `SELECT *` across all 8 tables |
+| 6 | Find the highest and lowest payment amounts | `MAX()`, `MIN()` |
+| 7 | Count of unique customer names | `COUNT(DISTINCT customerName)` |
+| 8 | Create view `cust_payment` (customerName, amount, contactLastName, contactFirstName) from customers ∩ payments; select from it; truncate source; drop view | `CREATE VIEW`, `INNER JOIN`, `DROP VIEW` |
+| 9 | Stored procedure `sp_GetClassicCars` — returns all Classic Cars products | `CREATE PROCEDURE`, `EXEC` |
+| 10 | Inline table-valued function `fn_GetLowCreditCustomers` — customers with creditLimit < 96,800 | `CREATE FUNCTION … RETURNS TABLE` |
+| 11 | Trigger `trg_employee_insert` — logs employeeNumber, lastName, firstName, officeCode to `employee_audit` on INSERT | `AFTER INSERT` trigger, audit table |
+| 12 | Trigger `trg_payments_high_amount` — prints an alert when a payment amount exceeds $10,000 | `AFTER INSERT` trigger, conditional `PRINT` |
+| 13 | Three-tier RBAC: Admin (full db_owner), HR (DML on employees + offices), Employee (SELECT on all tables) | `CREATE LOGIN`, `CREATE USER`, `CREATE ROLE`, `GRANT` |
+| 14 | Database backup executed via `BACKUP DATABASE … TO DISK` in VS Code mssql extension — 730 pages, 0.197 s | `BACKUP DATABASE`, T-SQL backup |
+| 15 | Activity Monitor observations: active sessions, wait types (ASYNC_NETWORK_IO, PAGEIOLATCH_SH), expensive full-table scans | SSMS Activity Monitor |
+| 16 | Migrated workload to **Azure SQL Database** (Standard S0, Southeast Asia) — script executed against `herculesmotocorp-server.database.windows.net` via VS Code | Azure SQL Database, mssql extension |
 
-> **Note:** Tasks 14–16 require SSMS GUI or Azure Portal; the steps and observations are documented in comments within the SQL script.
+---
+
+## Screenshots
+
+All screenshots are in the [`screenshots/`](./screenshots/) folder.
+
+| File | What it shows |
+|---|---|
+| `Task_14_Backup Job + .bak file.jpg` | VS Code mssql extension running `BACKUP DATABASE MotorsCertification TO DISK` — 730 pages processed successfully in 0.197 s at 28.93 MB/s |
+| `Task_16 Script Completed Successfully.jpg` | VS Code connected to `herculesmotocorp-server.database.windows.net` (Azure SQL Server) with the full T-SQL script executing and all tasks completing |
+| `Task_16 VSCode Connected to Azure.jpg` | VS Code mssql extension connected to the Azure SQL instance, showing `MotorsCertification` in the Databases tree |
+| `Task_16_Azure Portal Showing Database.jpg` | Azure Portal — `MotorsCertification` SQL Database on `herculesmotocorp-server`, resource group `HerculesMotoCorp-RG`, Southeast Asia, Standard S0 (10 DTUs), status **Online** |
 
 ---
 
 ## Tech Stack
 
-- **Database Engine:** Microsoft SQL Server (T-SQL)
-- **IDE:** SQL Server Management Studio (SSMS)
-- **Backup:** `.bak` native SQL Server backup format
+| Tool | Purpose |
+|---|---|
+| Microsoft SQL Server | Database engine (local development) |
+| VS Code + mssql extension | Query editor, backup execution, Azure connection |
+| Azure SQL Database | Cloud-hosted production target (Standard S0) |
+| T-SQL | Query language throughout |
 
 ---
 
 ## How to Run
 
-### Option A — Restore the Backup
-1. Open SSMS and connect to your SQL Server instance.
-2. Right-click **Databases** → **Restore Database…**
-3. Select **Device** → browse to `backup/MotorsCertification.bak`.
-4. Click **OK** to restore.
+### Option A — Restore the backup
+1. Open SSMS or VS Code (mssql extension) and connect to your SQL Server instance.
+2. Run:
+   ```sql
+   RESTORE DATABASE MotorsCertification
+   FROM DISK = '<path_to_repo>\backup\MotorsCertification.bak'
+   WITH REPLACE;
+   ```
 
-### Option B — Run the SQL Script from Scratch
-1. Open SSMS and connect to your SQL Server instance.
-2. Open `sql/MotorsCertification.sql`.
-3. Execute the script (F5). It will:
-   - Drop and recreate the `MotorsCertification` database.
-   - Create all tables with constraints and indexes.
-   - Populate all tables with sample data.
-   - Run all task queries (Tasks 3–13).
+### Option B — Execute the script from scratch
+1. Open `sql/MotorsCertification.sql` in SSMS or VS Code.
+2. Run the script (F5 in SSMS / ▶ in VS Code).  
+   The script will drop and recreate `MotorsCertification`, build all tables, insert all data, and execute Tasks 3–13 in sequence.
 
-> **Prerequisite:** SQL Server 2016 or later (script uses standard T-SQL; no version-specific features required).
+> **Requirement:** SQL Server 2016+ or Azure SQL Database (script uses standard T-SQL only).
 
 ---
 
@@ -82,36 +107,32 @@ The `MotorsCertification` database contains **8 tables** structured around a cla
 ```
 MotorsCertification/
 ├── sql/
-│   └── MotorsCertification.sql   # Full T-SQL script (Tasks 1–13 + notes for 14–16)
+│   └── MotorsCertification.sql          # Full T-SQL script — Tasks 1–13, notes for 14–16
 ├── backup/
-│   └── MotorsCertification.bak   # Native SQL Server database backup
+│   └── MotorsCertification.bak          # Native SQL Server database backup (5.1 MB)
 ├── screenshots/
-│   └── ...                        # SSMS screenshots (ER diagram, query results, etc.)
+│   ├── Task_14_Backup Job + .bak file.jpg
+│   ├── Task_16 Script Completed Successfully.jpg
+│   ├── Task_16 VSCode Connected to Azure.jpg
+│   └── Task_16_Azure Portal Showing Database.jpg
+├── docs/
+│   └── Edureka_SQL_Server_Certification_Project_II.pdf   # Original project brief
 └── README.md
 ```
 
 ---
 
-## Screenshots
-
-See the [`screenshots/`](./screenshots/) folder for:
-- Entity-Relationship (ER) Diagram
-- Query result outputs (SELECT, aggregates, stored procedure, function, triggers)
-- Activity Monitor observations (Task 15)
-
----
-
 ## Key Highlights
 
-- **Relational integrity:** All foreign key constraints defined with appropriate dependency ordering; self-referencing employee hierarchy handled correctly.
-- **Audit trigger:** `trg_employee_insert` writes a timestamped record to `employee_audit` on every `INSERT` into `employees`.
-- **Payment alert trigger:** `trg_payments_high_amount` prints a real-time alert for any payment exceeding $10,000.
-- **Role-based access control:** Three roles (`RoleAdmin`, `RoleHR`, `RoleEmployee`) with least-privilege permissions applied per business function.
-- **Inline table-valued function:** `fn_GetLowCreditCustomers()` returns a filtered, reusable result set for low-credit customers.
+- **Self-referencing hierarchy:** The `employees` table references itself via `reportsTo`, correctly seeded with the President record inserted first.
+- **Audit trail:** `trg_employee_insert` writes a timestamped row to `employee_audit` on every new employee insertion — a production-grade pattern for compliance logging.
+- **Least-privilege RBAC:** Three roles with strictly scoped permissions — Admin inherits `db_owner`, HR has DML on two tables only, Employee has read-only access across all tables.
+- **Cloud migration:** The entire workload was deployed to Azure SQL Database (PaaS) using VS Code's mssql extension, demonstrating cross-environment SQL Server tooling.
+- **Inline table-valued function:** `fn_GetLowCreditCustomers()` is callable like a table in any `FROM` clause, making it a reusable, composable query unit.
 
 ---
 
 ## Author
 
 **Khairul Arifin**  
-Edureka SQL Server Certification Project
+Edureka Data Science & Machine Learning Program — Microsoft SQL Server Certification Project II
